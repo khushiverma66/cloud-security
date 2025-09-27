@@ -1,0 +1,30 @@
+{
+  "timestamp": "2025-09-27T20:39:54.589Z",
+  "cis": [
+    {
+      "id": "s3-no-public",
+      "ok": true,
+      "evidence": []
+    },
+    {
+      "id": "s3-encrypted",
+      "ok": true,
+      "evidence": []
+    },
+    {
+      "id": "root-mfa-enabled",
+      "ok": false,
+      "evidence": "AccountMFAEnabled=0 or unknown"
+    },
+    {
+      "id": "cloudtrail-enabled",
+      "ok": false,
+      "evidence": "no active trail found"
+    },
+    {
+      "id": "sg-no-ssh-rdp-open",
+      "ok": true,
+      "evidence": []
+    }
+  ]
+}

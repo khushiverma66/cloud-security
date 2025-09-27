@@ -1,0 +1,46 @@
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";  
+import { EC2Client, DescribeInstancesCommand } from "@aws-sdk/client-ec2";
+
+console.log("Starting backend server...");
+
+dotenv.config();
+const app = express();
+const port = process.env.PORT || 5000;
+
+// Default route
+app.get("/", (req, res) => {
+  res.send("Backend server running. Try /scan");
+});
+
+// NEW: scan EC2 instances
+app.get("/scan", async (req, res) => {
+  const region = process.env.AWS_REGION || "us-east-1";
+  const ec2 = new EC2Client({ region });
+
+  try {
+    const data = await ec2.send(new DescribeInstancesCommand({}));
+    const instances = [];
+
+    data.Reservations.forEach(reservation => {
+      reservation.Instances.forEach(instance => {
+        instances.push({
+          id: instance.InstanceId,
+          type: instance.InstanceType,
+          state: instance.State?.Name,
+          publicIp: instance.PublicIpAddress || "N/A"
+        });
+      });
+    });
+
+    res.json({ ok: true, region, instances });
+  } catch (err) {
+    console.error("AWS error:", err);
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.listen(port, () => {
+  console.log(`Server listening on http://localhost:${port}`);
+});
